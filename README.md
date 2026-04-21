@@ -57,9 +57,3 @@ The repository is organized as follows:
 
 - `scripts/`: R scripts for data cleaning, descriptive analysis, and the `lavaan` path model.
 - `outputs/`: Standardized mediation coefficients and path diagrams.
-
-## Requirements
-
-To replicate the analysis, ensure you have R installed along with the following packages:
-```r
-install.packages(c("lavaan", "dplyr", "flextable", "stats"))
