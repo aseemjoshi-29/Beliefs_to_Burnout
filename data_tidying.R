@@ -1,32 +1,46 @@
 library(tidyverse)
 
 
+#Function for DF creation -------------------------------------------------
+
+
+rawtodfs <- function(df, list_sep, name){
+  L <- list()
+  for(i in 1:length(list_sep)){
+    n <- list_sep[[i]]
+    L[[i]] <- df[, n, drop = FALSE]
+  }
+  names(L) <- name
+  return(L)
+}
+
+
+
 #Creating Data frames-----------------------------------------------------------
 
 #creating raw dataframe
-raw_data <- read.csv("dataset_rp2.csv", header = T)
+raw_data <- read.csv("D:/RProjects/dataset_rp2.csv", header = T)
 
+
+alldata <- rawtodfs(raw_data, list(c(4:11), c(12:18), c(19:28), c(29:43)),
+                    name = c("gms", "sfpq", "tmgs", "mbiss"))
 
 #growth mindset
-gms <- raw_data[, c(4:11)]
-names(gms) <- c("A", "B", "C", "D", "E", "F", "G", "H")
+names(alldata$gms) <- c("A", "B", "C", "D", "E", "F", "G", "H")
 
 
 #Flow Proneness
-sfpq <- raw_data[, c(12:18)]
-names(sfpq) <- c("boredom", "balance", "goals", "feedback", "concentration",
+names(alldata$sfpq) <- c("boredom", "balance", "goals", "feedback", "concentration",
                  "control", "enjoyment")
 
 
 #Grit
-tmgs <- raw_data[, c(19:28)]
-names(tmgs) <- c("Effort1", "Effort2", "Effort3", "Consistency1", 
+names(alldata$tmgs) <- c("Effort1", "Effort2", "Effort3", "Consistency1", 
                  "Consistency2", "Consistency3", "Adapt1", "Adapt2", "Adapt3", "Adapt4")
 
 
 #Burnout
-mbiss <- raw_data[,c(29:43)]
-names(mbiss) <- c("ex1", "ex2", "ex3", "ex4", "ex5",
+names(alldata$mbiss) <- c("ex1", "ex2", "ex3", "ex4", "ex5",
                   "cyn1", "cyn2", "cyn3", "cyn4",
                   "ie1", "ie2", "ie3", "ie4", "ie5", "ie6")
 
@@ -34,26 +48,25 @@ names(mbiss) <- c("ex1", "ex2", "ex3", "ex4", "ex5",
 
 #Reverse Scoring---------------------------------------------------------------
 
-tmgs$Consistency1<-6-tmgs$Consistency1
-tmgs$Consistency2<-6-tmgs$Consistency2
-tmgs$Consistency3<-6-tmgs$Consistency3
+alldata$tmgs[, c("Consistency1", "Consistency2", "Consistency3")] <- map(
+  alldata$tmgs[, c("Consistency1", "Consistency2", "Consistency3")], ~ 6 - .x)
 
-sfpq$boredom <- 6-sfpq$boredom
+alldata$sfpq$boredom <- 6 - alldata$sfpq$boredom
 
 
 
 #Means-------------------------------------------------------------------------
 
-gms$mean <- rowMeans(gms)
-mbiss$mean <- rowMeans(mbiss)
-sfpq$mean <- rowMeans(sfpq)
-tmgs$mean <- rowMeans(tmgs)
+alldata$gms$mean <- rowMeans(alldata$gms)
+alldata$mbiss$mean <- rowMeans(alldata$mbiss)
+alldata$sfpq$mean <- rowMeans(alldata$sfpq)
+alldata$tmgs$mean <- rowMeans(alldata$tmgs)
 
 
 #creating final dataset
 finalmeans <- tibble(
-  gms = gms$mean,
-  mbiss = mbiss$mean,
-  sfpq = sfpq$mean,
-  tmgs = tmgs$mean
+  gms = alldata$gms$mean,
+  mbiss = alldata$mbiss$mean,
+  sfpq = alldata$sfpq$mean,
+  tmgs = alldata$tmgs$mean
 )

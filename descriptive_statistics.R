@@ -5,12 +5,15 @@ library(correlation)
 #Mediation Table--------------------------------------------------------------
 
 
+#creating table from the model
 stats.table <- parameterEstimates(bootmodel, standardized = TRUE)
 
 
+#Data selection for final output
 stats.table <- stats.table[stats.table$op %in% c("~", ":="), ]
 
 
+#Renaming table elements + formatting
 stats.table <- stats.table |> 
   dplyr::select(lhs, rhs, est, se, pvalue, ci.lower, ci.upper) |> 
   mutate(
@@ -34,9 +37,13 @@ stats.table <- stats.table |>
     )
   )
 
+
+#Renaming columns for final output
 names(stats.table) <- c("Criterion", "Predictor", "Std Coefficients", "SE","pvalue",
                         "95% CI Lower", "95% CI Upper")
 
+
+#Formatting extra elements as per APA guidelines
 nice_tab <- nice_table(stats.table, 
                        title = "Table 1. Path Analysis and Mediation Results",
                        stars = TRUE,
@@ -47,5 +54,7 @@ nice_tab <- nice_table(stats.table,
 nice_tab <- bg(nice_tab, bg = "#F9F9F9", part = "all")
 
 
+
+#Saving table to directory
 save_as_image(nice_tab,
               path = "mediation_results.png")
